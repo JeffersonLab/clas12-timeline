@@ -1,9 +1,7 @@
 # Run Group C, Summer 2022, Pass 1
 
-FIXME: add BCA timeline guidance
-
 <details>
-<summary>Click here for old notes about prescale trains tests</summary>
+<summary>NOTE: click here for old notes about prescale trains tests</summary>
 
 This was the first QA to use the time bins and the prescaling.
 
@@ -16,22 +14,22 @@ cook-train.rb --listDatasets | grep rgc_su22 | xargs -I{} cook-train.rb --datase
 start-workflow.sh rgc-a-su22*.json  ## check that this is the correct set of JSON files before running
 ```
 
-> [!IMPORTANT]
-> 10.5 GeV ET workflow failed with `SITE_PREP_FAIL`, where the disk usage allocation was a bit too small; for those,
-> for example, add 2 GB:
-> ```bash
-> swif2 modify-jobs rgc-a-su2210.5ET-16089x9 -disk add 2gb -problems SITE_PREP_FAIL
-> ```
-> - this will automatically retry the problematic jobs
-> - you might need more than the added 2 GB for some jobs
-> - **alternatively**: edit the JSON file by hand, increasing the value of `disk_bytes` nodes by 4 GB
+**IMPORTANT:**
+10.5 GeV ET workflow failed with `SITE_PREP_FAIL`, where the disk usage allocation was a bit too small; for those,
+for example, add 2 GB:
+```bash
+swif2 modify-jobs rgc-a-su2210.5ET-16089x9 -disk add 2gb -problems SITE_PREP_FAIL
+```
+- this will automatically retry the problematic jobs
+- you might need more than the added 2 GB for some jobs
+- **alternatively**: edit the JSON file by hand, increasing the value of `disk_bytes` nodes by 4 GB
 
-> [!NOTE]
-> This runs one workflow per target; step 1's `--skimdir` option can take in multiple run directories,
-> and output everything in a single `outfiles/$dataset` directory.
+**NOTE:**
+This runs one workflow per target; step 1's `--skimdir` option can take in multiple run directories,
+and output everything in a single `outfiles/$dataset` directory.
 
-> [!IMPORTANT]
-> To be sure the workflows succeeded and we have all the data, run `check-train.rb`.
+**IMPORTANT:**
+To be sure the workflows succeeded and we have all the data, run `check-train.rb`.
 
 We will now combine the targets' data into a single dataset named `rgc_su22_prescaled`.
 Assuming your output data are in
