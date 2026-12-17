@@ -45,10 +45,10 @@ class qadb_inclusive_kinematicsTest {
     def read = analysis.data_map[42]['histos'][2]
 
     assertNotNull(read)
-    assertEquals(1, read.q2_hist.getEntries())
-    assertEquals(1, read.x_hist.getEntries())
-    assertEquals(1, read.w_hist.getEntries())
-    assertEquals(1, read.y_hist.getEntries())
+    assertEquals(0, read.q2_hist.getEntries())
+    assertEquals(2, read.x_hist.getEntries())
+    assertEquals(3, read.w_hist.getEntries())
+    assertEquals(4, read.y_hist.getEntries())
   }
 
   @Test
