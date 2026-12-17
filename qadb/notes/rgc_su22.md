@@ -2,9 +2,12 @@
 
 FIXME: add BCA timeline guidance
 
-This is the first QA to use the time bins and the prescaling.
+<details>
+<summary>Click here for old notes about prescale trains tests</summary>
 
-## Produce prescaled trains
+This was the first QA to use the time bins and the prescaling.
+
+We no longer do prescaling, but here are the notes how it was tested for these data.
 
 Check the commands carefully before you run; these are just notes...
 ```bash
@@ -22,21 +25,13 @@ start-workflow.sh rgc-a-su22*.json  ## check that this is the correct set of JSO
 > - this will automatically retry the problematic jobs
 > - you might need more than the added 2 GB for some jobs
 > - **alternatively**: edit the JSON file by hand, increasing the value of `disk_bytes` nodes by 4 GB
-<!--`-->
 
 > [!NOTE]
 > This runs one workflow per target; step 1's `--skimdir` option can take in multiple run directories,
 > and output everything in a single `outfiles/$dataset` directory.
 
-## Check prescaled trains
-
 > [!IMPORTANT]
 > To be sure the workflows succeeded and we have all the data, run `check-train.rb`.
-
-## Run monitoring
-
-> [!IMPORTANT]
-> Check any run-dependent settings in `qa-physics/monitorRead.groovy`, such as beam energy.
 
 We will now combine the targets' data into a single dataset named `rgc_su22_prescaled`.
 Assuming your output data are in
@@ -47,21 +42,42 @@ and that this wildcard pattern does _not_ include any files you _don't_ want, yo
 ```bash
 bin/qtl histogram -d rgc_su22_prescaled --skimdir --focus-physics $(ls -d /volatile/clas12/users/$LOGNAME/qa_rgc_su22_*/train/QA)
 ```
-Alternatively, for `sidisdvcs` trains (which have better statistics for asymmetries):
+
+Then make the timelines
 ```bash
-bin/qtl histogram -d rgc_su22_sidisdvcs --check-cache --skimdir --focus-physics $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
-bin/qtl histogram -d rgc_su22_sidisdvcs --check-charge --submit --skimdir --focus-physics $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
+bin/qtl physics -d rgc_su22_prescaled -p rgc/Summer2022/qa-physics -s rgc_su22
 ```
+
+</details>
+
+## Run monitoring
+
+> [!IMPORTANT]
+> Check any run-dependent settings in `qa-physics/monitorRead.groovy`, such as beam energy.
+
+We will use the `sidisdvcs` train.
+
 Cross check the train and DST run lists:
 ```bash
 for d in $(ls -d /mss/clas12/rg-c/production/summer22/pass1/*/*/dst); do echo "===== $d ====="; bin/qtl xtrain $d/train/sidisdvcs $d/recon; done
 ```
 
+We will combine the targets' data into a single dataset named `rgc_su22_prescaled`.
+```bash
+bin/qtl histogram -d rgc_su22_sidisdvcs --check-cache --skimdir --focus-physics $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
+bin/qtl histogram -d rgc_su22_sidisdvcs --check-charge --submit --skimdir --focus-physics $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
+```
+
+## Double check that we have all the runs
+
+> [!IMPORTANT]
+> In case any runs disappeared from `/cache` while running monitoring, be sure to cross check the output
+> runs with those from `/mss`
+
 ## Make timelines
 
 Make the timelines:
 ```bash
-bin/qtl physics -d rgc_su22_prescaled -p rgc/Summer2022/qa-physics -s rgc_su22
 bin/qtl physics -d rgc_su22_sidisdvcs -p rgc/Summer2022/qa-physics -s rgc_su22
 ```
 
