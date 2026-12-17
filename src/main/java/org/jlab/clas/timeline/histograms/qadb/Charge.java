@@ -214,20 +214,20 @@ public class Charge {
           case -1 -> { gated = STRUCKType.gated_hel_n; ungated = STRUCKType.ungated_hel_n; }
           case  0 -> { gated = STRUCKType.gated_hel_0; ungated = STRUCKType.ungated_hel_0; }
           case  1 -> { gated = STRUCKType.gated_hel_p; ungated = STRUCKType.ungated_hel_p; }
-          default -> { gated = null; ungated = null; }
+          default -> {
+            System.err.println("WARNING: Charge.processEvent on event with helicity = " + helicity);
+            continue;
+          }
         }
-        if(gated == null)
-          System.err.println("WARNING: Charge.processEvent on event with helicity = " + helicity);
-        else {
-          // fill the STRUCK histograms
-          var fcup_gated   = hel_bank.getFloat("fcupgated", row);
-          var fcup_ungated = hel_bank.getFloat("fcup",      row);
-          struck_charge_hist.incrementBinContent(gated.ordinal(),   fcup_gated);
-          struck_charge_hist.incrementBinContent(ungated.ordinal(), fcup_ungated);
-          struck_clock_hist.incrementBinContent( gated.ordinal(),   clock_gated);
-          struck_clock_hist.incrementBinContent( ungated.ordinal(), clock_ungated);
-          struck_numreadouts_hist.fill(helicity);
-        }
+        // get the STRUCK charge values
+        var fcup_gated   = hel_bank.getFloat("fcupgated", row);
+        var fcup_ungated = hel_bank.getFloat("fcup",      row);
+        // fill the STRUCK histograms
+        struck_charge_hist.incrementBinContent(gated.ordinal(),   fcup_gated);
+        struck_charge_hist.incrementBinContent(ungated.ordinal(), fcup_ungated);
+        struck_clock_hist.incrementBinContent( gated.ordinal(),   clock_gated);
+        struck_clock_hist.incrementBinContent( ungated.ordinal(), clock_ungated);
+        struck_numreadouts_hist.fill(helicity);
       }
     }
   }
