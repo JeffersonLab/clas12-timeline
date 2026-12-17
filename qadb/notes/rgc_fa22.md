@@ -2,17 +2,17 @@
 
 FIXME: add BCA timeline guidance
 
+We will use the `sidisdvcs` train.
+
+Before anything, cross check the train and DST run lists:
+```bash
+for d in $(ls -d /mss/clas12/rg-c/production/fall22/pass1/*/dst); do echo "===== $d ====="; bin/qtl xtrain $d/train/sidisdvcs $d/recon; done
+```
+
 ## Run monitoring
 
 > [!IMPORTANT]
 > Check any run-dependent settings in `qa-physics/monitorRead.groovy`, such as beam energy.
-
-We will use the `sidisdvcs` train.
-
-Cross check the train and DST run lists:
-```bash
-for d in $(ls -d /mss/clas12/rg-c/production/fall22/pass1/*/dst); do echo "===== $d ====="; bin/qtl xtrain $d/train/sidisdvcs $d/recon; done
-```
 
 We will combine the targets' data into a single dataset named `rgc_fa22_prescaled`.
 ```bash

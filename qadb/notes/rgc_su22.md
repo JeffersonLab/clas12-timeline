@@ -48,22 +48,41 @@ bin/qtl physics -d rgc_su22_prescaled -p rgc/Summer2022/qa-physics -s rgc_su22
 
 </details>
 
+---
+
+We will use the `sidisdvcs` train.
+
+Before anything, cross check the train and DST run lists:
+```bash
+for d in $(ls -d /mss/clas12/rg-c/production/summer22/pass1/*/*/dst); do echo "===== $d ====="; bin/qtl xtrain $d/train/sidisdvcs $d/recon; done
+```
+
+## Reheat
+
+We must run reheating on RG-C data to get a more accurate measurement of the Beam Charge Asymmetry (BCA).
+
+> [!IMPORTANT]
+> You _must_ use a version of `coatjava` with [PR1451 merged in](https://github.com/JeffersonLab/coatjava/pull/1451).
+> The following reheat commands specify a _path_ to such a `coatjava` version, since at the time of writing these
+> notes, that PR was not merged in.
+
+1. make sure all data are on `/cache`; re-cache them if necessary:
+    ```bash
+    bin/qtl histogram -d rgc_su22_sidisdvcs --check-cache --skimdir --focus-physics $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
+    ```
+2. run reheat (which will combine targets' data into a single dataset):
+    ```bash
+    bin/qtl reheat -m rollover -c /absolute/path/to/coatjava -d rgc_su22_sidisdvcs -o /volatile/clas12/users/$LOGNAME/reheat/rgc_su22_sidisdvcs --skimdir $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
+    ```
+
 ## Run monitoring
 
 > [!IMPORTANT]
 > Check any run-dependent settings in `qa-physics/monitorRead.groovy`, such as beam energy.
 
-We will use the `sidisdvcs` train.
-
-Cross check the train and DST run lists:
-```bash
-for d in $(ls -d /mss/clas12/rg-c/production/summer22/pass1/*/*/dst); do echo "===== $d ====="; bin/qtl xtrain $d/train/sidisdvcs $d/recon; done
-```
-
 We will combine the targets' data into a single dataset named `rgc_su22_prescaled`.
 ```bash
-bin/qtl histogram -d rgc_su22_sidisdvcs --check-cache --skimdir --focus-physics $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
-bin/qtl histogram -d rgc_su22_sidisdvcs --check-charge --submit --skimdir --focus-physics $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
+bin/qtl histogram -d rgc_su22_sidisdvcs --check-charge --submit --skimdir --focus-physics /volatile/clas12/users/$LOGNAME/reheat/rgc_su22_sidisdvcs
 ```
 
 ## Double check that we have all the runs
@@ -81,6 +100,11 @@ bin/qtl physics -d rgc_su22_sidisdvcs -p rgc/Summer2022/qa-physics -s rgc_su22
 
 > [!WARNING]
 > You may not have permission to publish to this directory; if not, publish to another place and ask the chef to copy the files
+
+## Update the BCADB
+
+The BCA Database (BCADB) stores BCA values for analyzers. Update it:
+- <https://code.jlab.org/hallb/clas12/bcadb>
 
 # List of Runs
 Together with targets and beam energies
