@@ -207,31 +207,27 @@ public class Charge {
         var clock_ungated = hel_bank.getFloat("clock",      row);
         // CUT: clock==-1 means missing readout
         if(clock_gated < 0 || clock_ungated < 0) continue;
-        // fill the STRUCK histograms
-        var fcup_gated   = hel_bank.getFloat("fcupgated", row);
-        var fcup_ungated = hel_bank.getFloat("fcup",      row);
-        var helicity     = hel_bank.getByte("helicity",   row);
-        switch(helicity) {
-          case -1 -> {
-            struck_charge_hist.incrementBinContent( STRUCKType.gated_hel_n.ordinal(),   fcup_gated    );
-            struck_charge_hist.incrementBinContent( STRUCKType.ungated_hel_n.ordinal(), fcup_ungated  );
-            struck_clock_hist.incrementBinContent(  STRUCKType.gated_hel_n.ordinal(),   clock_gated   );
-            struck_clock_hist.incrementBinContent(  STRUCKType.ungated_hel_n.ordinal(), clock_ungated );
-          }
-          case 0 -> {
-            struck_charge_hist.incrementBinContent( STRUCKType.gated_hel_0.ordinal(),   fcup_gated    );
-            struck_charge_hist.incrementBinContent( STRUCKType.ungated_hel_0.ordinal(), fcup_ungated  );
-            struck_clock_hist.incrementBinContent(  STRUCKType.gated_hel_0.ordinal(),   clock_gated   );
-            struck_clock_hist.incrementBinContent(  STRUCKType.ungated_hel_0.ordinal(), clock_ungated );
-          }
-          case 1 -> {
-            struck_charge_hist.incrementBinContent( STRUCKType.gated_hel_p.ordinal(),   fcup_gated    );
-            struck_charge_hist.incrementBinContent( STRUCKType.ungated_hel_p.ordinal(), fcup_ungated  );
-            struck_clock_hist.incrementBinContent(  STRUCKType.gated_hel_p.ordinal(),   clock_gated   );
-            struck_clock_hist.incrementBinContent(  STRUCKType.ungated_hel_p.ordinal(), clock_ungated );
-          }
+        // CUT: helicity should be one of -1, 0, 1
+        var helicity = hel_bank.getByte("helicity", row);
+        STRUCKType gated, ungated;
+        switch (helicity) {
+          case -1 -> { gated = STRUCKType.gated_hel_n; ungated = STRUCKType.ungated_hel_n; }
+          case  0 -> { gated = STRUCKType.gated_hel_0; ungated = STRUCKType.ungated_hel_0; }
+          case  1 -> { gated = STRUCKType.gated_hel_p; ungated = STRUCKType.ungated_hel_p; }
+          default -> { gated = null; ungated = null; }
         }
-        struck_numreadouts_hist.fill(helicity);
+        if(gated == null)
+          System.err.println("WARNING: Charge.processEvent on event with helicity = " + helicity);
+        else {
+          // fill the STRUCK histograms
+          var fcup_gated   = hel_bank.getFloat("fcupgated", row);
+          var fcup_ungated = hel_bank.getFloat("fcup",      row);
+          struck_charge_hist.incrementBinContent(gated.ordinal(),   fcup_gated);
+          struck_charge_hist.incrementBinContent(ungated.ordinal(), fcup_ungated);
+          struck_clock_hist.incrementBinContent( gated.ordinal(),   clock_gated);
+          struck_clock_hist.incrementBinContent( ungated.ordinal(), clock_ungated);
+          struck_numreadouts_hist.fill(helicity);
+        }
       }
     }
   }
