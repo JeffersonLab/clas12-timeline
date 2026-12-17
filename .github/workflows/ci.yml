@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: build
-        run: mvn install
+        run: mvn install -DskipTests=false
       - run: bin/qtl --version
       - name: tar # to preserve any permissions
         run: |
