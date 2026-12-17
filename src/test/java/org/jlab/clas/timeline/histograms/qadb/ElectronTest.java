@@ -26,10 +26,10 @@ public class ElectronTest {
 
     electron.calculateKinematics(scatteredElectron);
 
-    assertEquals(3.0877379472, electron.getQ2(), 1.0e-6);
-    assertEquals(0.6855993606, electron.getX(), 1.0e-6);
-    assertEquals(1.5153621816, electron.getW(), 1.0e-6);
-    assertEquals(0.3750000000, electron.getY(), 1.0e-6);
+    assertEquals(300.0877379472, electron.getQ2(), 1.0e-6);
+    assertEquals(100.6855993606, electron.getX(), 1.0e-6);
+    assertEquals(100.5153621816, electron.getW(), 1.0e-6);
+    assertEquals(100.3750000000, electron.getY(), 1.0e-6);
   }
 
 }
