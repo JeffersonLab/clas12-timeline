@@ -1,8 +1,11 @@
 # Run Group C, Summer 2022, Pass 1
 
-This is the first QA to use the time bins and the prescaling.
+<details>
+<summary>NOTE: click here for old notes about prescale trains tests</summary>
 
-## Produce prescaled trains
+This was the first QA to use the time bins and the prescaling.
+
+We no longer do prescaling, but here are the notes how it was tested for these data.
 
 Check the commands carefully before you run; these are just notes...
 ```bash
@@ -11,30 +14,22 @@ cook-train.rb --listDatasets | grep rgc_su22 | xargs -I{} cook-train.rb --datase
 start-workflow.sh rgc-a-su22*.json  ## check that this is the correct set of JSON files before running
 ```
 
-> [!IMPORTANT]
-> 10.5 GeV ET workflow failed with `SITE_PREP_FAIL`, where the disk usage allocation was a bit too small; for those,
-> for example, add 2 GB:
-> ```bash
-> swif2 modify-jobs rgc-a-su2210.5ET-16089x9 -disk add 2gb -problems SITE_PREP_FAIL
-> ```
-> - this will automatically retry the problematic jobs
-> - you might need more than the added 2 GB for some jobs
-> - **alternatively**: edit the JSON file by hand, increasing the value of `disk_bytes` nodes by 4 GB
-<!--`-->
+**IMPORTANT:**
+10.5 GeV ET workflow failed with `SITE_PREP_FAIL`, where the disk usage allocation was a bit too small; for those,
+for example, add 2 GB:
+```bash
+swif2 modify-jobs rgc-a-su2210.5ET-16089x9 -disk add 2gb -problems SITE_PREP_FAIL
+```
+- this will automatically retry the problematic jobs
+- you might need more than the added 2 GB for some jobs
+- **alternatively**: edit the JSON file by hand, increasing the value of `disk_bytes` nodes by 4 GB
 
-> [!NOTE]
-> This runs one workflow per target; step 1's `--skimdir` option can take in multiple run directories,
-> and output everything in a single `outfiles/$dataset` directory.
+**NOTE:**
+This runs one workflow per target; step 1's `--skimdir` option can take in multiple run directories,
+and output everything in a single `outfiles/$dataset` directory.
 
-## Check prescaled trains
-
-> [!IMPORTANT]
-> To be sure the workflows succeeded and we have all the data, run `check-train.rb`.
-
-## Run monitoring
-
-> [!IMPORTANT]
-> Check any run-dependent settings in `qa-physics/monitorRead.groovy`, such as beam energy.
+**IMPORTANT:**
+To be sure the workflows succeeded and we have all the data, run `check-train.rb`.
 
 We will now combine the targets' data into a single dataset named `rgc_su22_prescaled`.
 Assuming your output data are in
@@ -45,26 +40,71 @@ and that this wildcard pattern does _not_ include any files you _don't_ want, yo
 ```bash
 bin/qtl histogram -d rgc_su22_prescaled --skimdir --focus-physics $(ls -d /volatile/clas12/users/$LOGNAME/qa_rgc_su22_*/train/QA)
 ```
-Alternatively, for `sidisdvcs` trains (which have better statistics for asymmetries):
+
+Then make the timelines
 ```bash
-bin/qtl histogram -d rgc_su22_sidisdvcs --check-cache --skimdir --focus-physics $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
-bin/qtl histogram -d rgc_su22_sidisdvcs --check-charge --submit --skimdir --focus-physics $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
+bin/qtl physics -d rgc_su22_prescaled -p rgc/Summer2022/qa-physics -s rgc_su22
 ```
-Cross check the train and DST run lists:
+
+</details>
+
+---
+
+We will use the `sidisdvcs` train.
+
+Before anything, cross check the train and DST run lists:
 ```bash
 for d in $(ls -d /mss/clas12/rg-c/production/summer22/pass1/*/*/dst); do echo "===== $d ====="; bin/qtl xtrain $d/train/sidisdvcs $d/recon; done
 ```
+
+## Reheat
+
+We must run reheating on RG-C data to get a more accurate measurement of the Beam Charge Asymmetry (BCA).
+
+> [!IMPORTANT]
+> You _must_ use a version of `coatjava` with [PR1451 merged in](https://github.com/JeffersonLab/coatjava/pull/1451).
+> The following reheat commands specify a _path_ to such a `coatjava` version, since at the time of writing these
+> notes, that PR was not merged in.
+
+1. make sure all data are on `/cache`; re-cache them if necessary:
+    ```bash
+    bin/qtl histogram -d rgc_su22_sidisdvcs --check-cache --skimdir --focus-physics $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
+    ```
+2. run reheat (which will combine targets' data into a single dataset):
+    ```bash
+    bin/qtl reheat -m rollover -c /absolute/path/to/coatjava -d rgc_su22_sidisdvcs -o /volatile/clas12/users/$LOGNAME/reheat/rgc_su22_sidisdvcs --skimdir $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
+    ```
+
+## Run monitoring
+
+> [!IMPORTANT]
+> Check any run-dependent settings in `qa-physics/monitorRead.groovy`, such as beam energy.
+
+We will combine the targets' data into a single dataset named `rgc_su22_prescaled`.
+```bash
+bin/qtl histogram -d rgc_su22_sidisdvcs --check-charge --submit --skimdir --focus-physics /volatile/clas12/users/$LOGNAME/reheat/rgc_su22_sidisdvcs
+```
+
+## Double check that we have all the runs
+
+> [!IMPORTANT]
+> In case any runs disappeared from `/cache` while running monitoring, be sure to cross check the output
+> runs with those from `/mss`
 
 ## Make timelines
 
 Make the timelines:
 ```bash
-bin/qtl physics -d rgc_su22_prescaled -p rgc/Summer2022/qa-physics -s rgc_su22
 bin/qtl physics -d rgc_su22_sidisdvcs -p rgc/Summer2022/qa-physics -s rgc_su22
 ```
 
 > [!WARNING]
 > You may not have permission to publish to this directory; if not, publish to another place and ask the chef to copy the files
+
+## Update the BCADB
+
+The BCA Database (BCADB) stores BCA values for analyzers. Update it:
+- <https://code.jlab.org/hallb/clas12/bcadb>
 
 # List of Runs
 Together with targets and beam energies
