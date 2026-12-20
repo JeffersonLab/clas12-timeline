@@ -62,9 +62,8 @@ for d in $(ls -d /mss/clas12/rg-c/production/summer22/pass1/*/*/dst); do echo "=
 We must run reheating on RG-C data to get a more accurate measurement of the Beam Charge Asymmetry (BCA).
 
 > [!IMPORTANT]
-> You _must_ use a version of `coatjava` with [PR1451 merged in](https://github.com/JeffersonLab/coatjava/pull/1451).
-> The following reheat commands specify a _path_ to such a `coatjava` version, since at the time of writing these
-> notes, that PR was not merged in.
+> You _must_ `coatjava` version 14.2.5 (or later), since [PR1451 is the primary fix for the BCA](https://github.com/JeffersonLab/coatjava/pull/1451).
+> Version 14.2.5 was used in the most recent reheating.
 
 1. make sure all data are on `/cache`; re-cache them if necessary:
     ```bash
@@ -72,7 +71,7 @@ We must run reheating on RG-C data to get a more accurate measurement of the Bea
     ```
 2. run reheat (which will combine targets' data into a single dataset):
     ```bash
-    bin/qtl reheat -m rollover -c /absolute/path/to/coatjava -d rgc_su22_sidisdvcs -o /volatile/clas12/users/$LOGNAME/reheat/rgc_su22_sidisdvcs --skimdir $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
+    bin/qtl reheat -m rollover -c 14.2.5 -d rgc_su22_sidisdvcs -o /volatile/clas12/users/$LOGNAME/reheat/rgc_su22_sidisdvcs --skimdir $(ls -d /cache/clas12/rg-c/production/summer22/pass1/*/*/dst/train/sidisdvcs)
     ```
 
 ## Run monitoring
