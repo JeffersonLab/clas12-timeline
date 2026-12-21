@@ -79,7 +79,6 @@ We must run reheating on RG-C data to get a more accurate measurement of the Bea
 > [!IMPORTANT]
 > Check any run-dependent settings in `qa-physics/monitorRead.groovy`, such as beam energy.
 
-We will combine the targets' data into a single dataset named `rgc_su22_prescaled`.
 ```bash
 bin/qtl histogram -d rgc_su22_sidisdvcs --check-charge --submit --skimdir --focus-physics /volatile/clas12/users/$LOGNAME/reheat/rgc_su22_sidisdvcs
 ```
