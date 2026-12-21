@@ -79,24 +79,27 @@ We must run reheating on RG-C data to get a more accurate measurement of the Bea
 > [!IMPORTANT]
 > Check any run-dependent settings in `qa-physics/monitorRead.groovy`, such as beam energy.
 
-The new BCA timelines are not included with the usual `--focus-physics` option,
-since the "old" QADB timelines produced by `--focus-physics` will be
-deprecated, and BCA timelines from `--focus-physics` are not correct. New QADB
-timelines, including the new BCA timelines, are now produced by `--focus-qadb`,
-however, not all the old QADB timelines (`--focus-physics`) have been migrated
-to the new code (`--focus-qadb`). For more details, see
-[QADB timeline code refactor notes](https://github.com/JeffersonLab/clas12-timeline/blob/d8a59315a5ce151ed7c92293d5f55dd2fbf6913d/doc/qadb_refactor.md).
-Until the refactor is complete, both options must be used for RG-C.
+> [!CAUTION]
+> The new BCA timelines are not included with the usual `--focus-physics` option,
+> since the "old" QADB timelines produced by `--focus-physics` will be
+> deprecated, and BCA timelines from `--focus-physics` are not correct.
+>
+> New QADB timelines, including the new BCA timelines, are now produced by `--focus-qadb`,
+> however, not all the old QADB timelines (`--focus-physics`) have been migrated
+> to the new code (`--focus-qadb`) yet. For more details, see
+> [QADB timeline code refactor notes](https://github.com/JeffersonLab/clas12-timeline/blob/d8a59315a5ce151ed7c92293d5f55dd2fbf6913d/doc/qadb_refactor.md).
+>
+> Until the refactor is complete, _both_ options must be used for RG-C.
 
 With `--focus-qadb`, for the BCA timelines:
 ```bash
-bin/qtl histogram -d rgc_su22_sidisdvcs --check-charge --fast-runnum --submit --skimdir --focus-qadb /volatile/clas12/users/$LOGNAME/reheat/rgc_su22_sidisdvcs
+bin/qtl histogram -d rgc_su22_sidisdvcs --focus-qadb --check-charge --fast-runnum --submit --skimdir /volatile/clas12/users/$LOGNAME/reheat/rgc_su22_sidisdvcs
 ```
 
 With `--focus-physics`, for the rest: note that the _original_ Pass 1 QADB actually used the `sidisdvcs` skim files _as they are_,
 rather than the reheated files here; it's unlikely to make much of a difference, however.
 ```bash
-bin/qtl histogram -d rgc_su22_sidisdvcs --check-charge --fast-runnum --submit --skimdir --focus-physics /volatile/clas12/users/$LOGNAME/reheat/rgc_su22_sidisdvcs
+bin/qtl histogram -d rgc_su22_sidisdvcs --focus-physics --check-charge --fast-runnum --submit --skimdir /volatile/clas12/users/$LOGNAME/reheat/rgc_su22_sidisdvcs
 ```
 
 ## Double check that we have all the runs
