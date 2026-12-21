@@ -647,7 +647,7 @@ def hipoWrite = { hipoName, filterList, TLkeys ->
 hipoWrite("helicity_sinPhi",['helic','sinPhi'],["timeline"])
 hipoWrite("beam_spin_asymmetry",['helic','asym'],["timelineAmplitude","timelineOffset"])
 hipoWrite("defined_helicity_fraction",['helic','dist','heldef'],["timeline"])
-hipoWrite("beam_charge_asymmetry",['helic','beamChargeAsym'],["timeline"])
+// hipoWrite("beam_charge_asymmetry",['helic','beamChargeAsym'],["timeline"]) // DISABLED since wrong!
 hipoWrite("relative_yield",['helic','dist','rellum'],["timeline"])
 hipoWrite("q2_W_x_y_means",['DIS'],["timeline"])
 hipoWrite("piPlus_kinematics_means",['inclusive','pip'],["timeline"])
