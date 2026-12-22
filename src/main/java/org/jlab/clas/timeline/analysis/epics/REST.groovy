@@ -1,24 +1,23 @@
 package org.jlab.clas.timeline.analysis
 
-import javax.net.ssl.TrustManager
-import javax.net.ssl.X509TrustManager
-import javax.net.ssl.SSLContext
-import javax.net.ssl.HttpsURLConnection
 import groovy.json.JsonSlurper
-import groovy.time.TimeCategory 
-import org.jlab.groot.data.TDirectory
-import org.jlab.groot.data.H1F
-import org.jlab.groot.data.GraphErrors
+import java.security.Security
 
 class REST {
-  def sc = SSLContext.getInstance("SSL")
-  def trustAll = [getAcceptedIssuers: {}, checkClientTrusted: { a, b -> }, checkServerTrusted: { a, b -> }]
 
-  REST() {
-    sc.init(null, [trustAll as X509TrustManager] as TrustManager[], null)
-    HttpsURLConnection.defaultSSLSocketFactory = sc.socketFactory
+  // ----------------------------------------------------------------------------------
+  // workaround INC0575074 and https://github.com/JeffersonLab/clas12-timeline/issues/538
+  // - Java 21.0.10+ disables `TLS_RSA_*` suites by default, but `clas12mon.jlab.org` still negotiates one
+  // - FIXME: remove this workaround and the `import java.security.Security` if the server is updated
+  static {
+    Security.setProperty(
+      'jdk.tls.disabledAlgorithms',
+      Security.getProperty('jdk.tls.disabledAlgorithms')
+        .split(/\s*,\s*/)
+        .findAll{ it != 'TLS_RSA_*' }
+        .join(', '))
   }
-
+  // ----------------------------------------------------------------------------------
 
   static def get(String urlname) {
     def connection = new URL(urlname).openConnection() as HttpURLConnection
@@ -36,4 +35,3 @@ class REST {
     return null
   }
 }
-
