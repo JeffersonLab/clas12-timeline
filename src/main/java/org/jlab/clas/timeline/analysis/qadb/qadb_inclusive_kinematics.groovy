@@ -95,28 +95,7 @@ class qadb_inclusive_kinematics {
     TDirectory mean_directory = new TDirectory()
     TDirectory rms_directory = new TDirectory()
 
-    def variable_info = [
-      q2: [
-        title: 'Q^2',
-        mean_y: 'Mean Q^2 [GeV^2]',
-        rms_y: 'Q^2 Standard Deviation [GeV^2]'
-      ],
-      x: [
-        title: 'Bjorken x',
-        mean_y: 'Mean Bjorken x',
-        rms_y: 'Bjorken x Standard Deviation'
-      ],
-      w: [
-        title: 'W',
-        mean_y: 'Mean W [GeV]',
-        rms_y: 'W Standard Deviation [GeV]'
-      ],
-      y: [
-        title: 'y',
-        mean_y: 'Mean y',
-        rms_y: 'y Standard Deviation'
-      ]
-    ]
+    def variables = ['q2', 'x', 'w', 'y']
 
     def make_timeline = { name, title, y_title ->
       def graph = new GraphErrors(name)
@@ -131,16 +110,16 @@ class qadb_inclusive_kinematics {
     def mean_graphs = [:]
     def rms_graphs = [:]
 
-    variable_info.each { variable, info ->
+    variables.each { variable ->
       mean_graphs[variable] = make_timeline(
           "${variable}_mean",
-          "${info.title} Mean",
-          info.mean_y)
+          "Inclusive Kinematics: Mean",
+          "Mean")
 
       rms_graphs[variable] = make_timeline(
           "${variable}_rms",
-          "${info.title} Standard Deviation",
-          info.rms_y)
+          "Inclusive Kinematics: Standard Deviation",
+          "Standard Deviation")
     }
 
     data_map
@@ -149,7 +128,7 @@ class qadb_inclusive_kinematics {
       .each { runnum, run_data ->
         def statistics = calculateRunStatistics(runnum)
 
-        variable_info.each { variable, _ ->
+        variables.each { variable ->
           def variable_statistics = statistics[variable]
 
           /*
@@ -182,7 +161,7 @@ class qadb_inclusive_kinematics {
           directory.mkdir("/${runnum}")
           directory.cd("/${runnum}")
 
-          variable_info.each { variable, _ ->
+          variables.each { variable ->
             directory.addDataSet(statistics[variable].hist)
           }
         }
