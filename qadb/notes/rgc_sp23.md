@@ -1,22 +1,66 @@
 # Run Group C, Spring 2023, Pass 1
 
-## Run monitoring
-
-> [!IMPORTANT]
-> Check any run-dependent settings in `qa-physics/monitorRead.groovy`, such as beam energy.
+NOTE: for old notes on prescale trains, see [`rgc_su22.md`](rgc_su22.md).
 
 We will use the `sidisdvcs` train.
 
-Cross check the train and DST run lists:
+Before anything, cross check the train and DST run lists:
 ```bash
 for d in $(ls -d /mss/clas12/rg-c/production/spring23/pass1/*/dst); do echo "===== $d ====="; bin/qtl xtrain $d/train/sidisdvcs $d/recon; done
 ```
 
-We will combine the targets' data into a single dataset named `rgc_sp23_prescaled`.
-```bash
-bin/qtl histogram -d rgc_sp23_sidisdvcs --check-cache --skimdir --focus-physics $(ls -d /cache/clas12/rg-c/production/spring23/pass1/*/dst/train/sidisdvcs/)
-bin/qtl histogram -d rgc_sp23_sidisdvcs --check-charge --submit --skimdir --focus-physics $(ls -d /cache/clas12/rg-c/production/spring23/pass1/*/dst/train/sidisdvcs/)
-```
+## Reheat
+
+We must run reheating on RG-C data to get a more accurate measurement of the Beam Charge Asymmetry (BCA).
+
+> [!IMPORTANT]
+> You _must_ `coatjava` version 14.2.5 (or later), since [PR1451 is the primary fix for the BCA](https://github.com/JeffersonLab/coatjava/pull/1451).
+> Version 14.2.5 was used in the most recent reheating.
+
+1. make sure all data are on `/cache`; re-cache them if necessary:
+    ```bash
+    bin/qtl histogram -d rgc_sp23_sidisdvcs --check-cache --skimdir --focus-physics $(ls -d /cache/clas12/rg-c/production/spring23/pass1/*/dst/train/sidisdvcs)
+    ```
+2. run reheat (which will combine targets' data into a single dataset):
+    ```bash
+    bin/qtl reheat -m rollover -c 14.2.5 -d rgc_sp23_sidisdvcs -o /volatile/clas12/users/$LOGNAME/reheat/rgc_sp23_sidisdvcs --skimdir $(ls -d /cache/clas12/rg-c/production/spring23/pass1/*/dst/train/sidisdvcs)
+    ```
+
+## Run monitoring
+
+> [!CAUTION]
+> Check any run-dependent settings in `qa-physics/monitorRead.groovy`, such as beam energy.
+
+> [!IMPORTANT]
+> The new BCA timelines are not included with the usual `--focus-physics` option,
+> since the "old" QADB timelines produced by `--focus-physics` will be
+> deprecated, and BCA timelines from `--focus-physics` are not correct.
+>
+> New QADB timelines, including the new BCA timelines, are now produced by `--focus-qadb`,
+> however, not all the old QADB timelines (`--focus-physics`) have been migrated
+> to the new code (`--focus-qadb`) yet. For more details, see
+> [QADB timeline code refactor notes](https://github.com/JeffersonLab/clas12-timeline/blob/d8a59315a5ce151ed7c92293d5f55dd2fbf6913d/doc/qadb_refactor.md).
+>
+> Until the refactor is complete, _both_ options must be used for RG-C.
+>
+> We also analyze trigger trains, as an additional cross check to the BCA from the scalers.
+
+> [!NOTE]
+> The _original_ Pass 1 QADB actually used the `sidisdvcs` skim files _as they are_,
+> rather than the reheated files here; it's unlikely to make much of a difference, however.
+
+1. With `--focus-qadb`, for the BCA timelines:
+    ```bash
+    bin/qtl histogram -d rgc_sp23_sidisdvcs --focus-qadb --check-charge --fast-runnum --submit --skimdir /volatile/clas12/users/$LOGNAME/reheat/rgc_sp23_sidisdvcs
+    ```
+2. With `--focus-physics`, for the rest of the (old) QADB timelines:
+    ```bash
+    bin/qtl histogram -d rgc_sp23_sidisdvcs --focus-physics --check-charge --fast-runnum --submit --skimdir /volatile/clas12/users/$LOGNAME/reheat/rgc_sp23_sidisdvcs
+    ```
+3. With `--focus-trig`, to analyze the trigger trains (_not_ the reheated data):
+    ```bash
+    bin/qtl histogram -d rgc_sp23_trig --focus-trig --fast-runnum --submit --skimdir /FIXME/need/trigger/trains/from/Nathan
+    ```
 
 ## Double check that we have all the runs
 
@@ -26,13 +70,24 @@ bin/qtl histogram -d rgc_sp23_sidisdvcs --check-charge --submit --skimdir --focu
 
 ## Make timelines
 
-Make the timelines:
-```bash
-bin/qtl physics -d rgc_sp23_sidisdvcs -p rgc/Spring2023/qa-physics/pass1-sidisdvcs -s rgc_sp23
-```
+Again, 2 commands are needed thanks to the ongoing QADB timelines refactor.
 
-> [!WARNING]
-> You may not have permission to publish to this directory; if not, publish to another place and ask the chef to copy the files
+> [!IMPORTANT]
+> Add `-p` for an appropriate publishing directory, such as `rgc/Spring2023/qa-physics`.
+
+1. For the BCA timelines, including the trigger trains' histograms:
+    ```bash
+    bin/qtl analysis -d rgc_sp23_sidisdvcs -T outfiles/rgc_sp23_trig -t qadb -s rgc_sp23
+    ```
+2. For the rest of the QADB timelines:
+    ```bash
+    bin/qtl physics -d rgc_sp23_sidisdvcs -s rgc_sp23
+    ```
+
+## Update the BCADB
+
+The BCA Database (BCADB) stores BCA values for analyzers. Update it:
+- <https://code.jlab.org/hallb/clas12/bcadb>
 
 # List of Runs
 ```

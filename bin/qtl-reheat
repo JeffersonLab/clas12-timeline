@@ -16,10 +16,14 @@ declare -A REHEAT_METHODS=(
 ########################################################################
 
 # default options
+outputDir=""
+mtd=rollover
 dataset=train
-coatjava_version=13.8.5 # 13.3.0: first version with rollover correction, used for RG-A Spring 2018 reheating
+coatjava_version=14.2.5 # 13.3.0: first version with rollover correction, used for RG-A Spring 2018 reheating
                         # 13.8.0: fix: avoid call to method that recalibrates already-calibrated dsc2
                         #         https://github.com/JeffersonLab/coatjava/pull/1153
+                        # 14.2.5: STRUCK scaler sequence fixes for RG-C BCA
+                        #         https://github.com/JeffersonLab/coatjava/pull/1451
 declare -A modes
 for key in submit series dstdir skimdir; do
   modes[$key]=false
@@ -38,16 +42,18 @@ usage() {
 
   REQUIRED OPTIONS:
      -o [OUTPUT_DIR]   output directory
-     -m [METHOD]       which reheating method to use, one of:
 
      [INPUT_DIR]...    input data directory; you may specify more than one
                          - use with \`--dstdir\` if specifying DST files
                          - use with \`--skimdir\` if specifying skim files (trains)
                          - use \`--help\` for more details
                          **must be specified last**
-$(for key in "${!REHEAT_METHODS[@]}"; do printf "%24s %-11s %-s\n" "" "$key" "${REHEAT_METHODS[$key]}"; done)
 
   OPTIONAL OPTIONS:
+     -m [METHOD]       which reheating method to use, one of:
+$(for key in "${!REHEAT_METHODS[@]}"; do printf "%24s %-11s %-s\n" "" "$key" "${REHEAT_METHODS[$key]}"; done)
+                       default: $mtd
+
      -d [DATASET]      unique name for this dataset
                        default: $dataset
      -c [COATJAVA_VER] coatjava version number, either
@@ -83,8 +89,6 @@ if [ $# -lt 1 ]; then
 fi
 
 # parse options
-outputDir=""
-mtd=""
 while getopts "o:m:d:c:h-:" opt; do
   case $opt in
     o) outputDir=$OPTARG ;;
