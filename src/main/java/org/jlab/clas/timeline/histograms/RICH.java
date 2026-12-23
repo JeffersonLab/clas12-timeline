@@ -490,44 +490,44 @@ public class RICH{
     }
 
 
-    public float getRMS(H1F h, int binL, int binH){
-      float rms=0.f;
-      float avg=0.f;
+    // public float getRMS(H1F h, int binL, int binH){
+    //   float rms=0.f;
+    //   float avg=0.f;
+    //
+    //
+    //   /* First get the average within BINWINDOW */
+    //   int Ntot = 0;
+    //   for (int c=binL;c<=binH;c++) {
+    //     avg += h.getBinContent(c)*(float)h.getDataX(c);
+    //     rms += h.getBinContent(c)*(float)h.getDataX(c)*(float)h.getDataX(c);
+    //     Ntot += (int)h.getBinContent(c);
+    //   }
+    //
+    //   if (Ntot!=0) avg = avg/Ntot;
+    //
+    //   /* Calculate the RMS */
+    //   rms = (float)Math.sqrt(rms/(Ntot-1) - avg*avg*Ntot/(Ntot-1));
+    //
+    //   return rms;
+    //
+    // }
 
-
-      /* First get the average within BINWINDOW */
-      int Ntot = 0;
-      for (int c=binL;c<=binH;c++) {
-        avg += h.getBinContent(c)*(float)h.getDataX(c);
-        rms += h.getBinContent(c)*(float)h.getDataX(c)*(float)h.getDataX(c);
-        Ntot += (int)h.getBinContent(c);
-      }
-
-      if (Ntot!=0) avg = avg/Ntot;
-
-      /* Calculate the RMS */
-      rms = (float)Math.sqrt(rms/(Ntot-1) - avg*avg*Ntot/(Ntot-1));
-
-      return rms;
-
-    }
-
-    public float getMEAN(H1F h, int binL, int binH){
-      float avg=0.f;
-
-
-      /* Get the average within BINWINDOW */
-      int Ntot = 0;
-      for (int c=binL;c<=binH;c++) {
-        avg += h.getBinContent(c)*(float)h.getDataX(c);
-        Ntot += (int)h.getBinContent(c);
-      }
-
-      if (Ntot!=0) avg = avg/Ntot;
-
-      return avg;
-
-    }
+    // public float getMEAN(H1F h, int binL, int binH){
+    //   float avg=0.f;
+    //
+    //
+    //   /* Get the average within BINWINDOW */
+    //   int Ntot = 0;
+    //   for (int c=binL;c<=binH;c++) {
+    //     avg += h.getBinContent(c)*(float)h.getDataX(c);
+    //     Ntot += (int)h.getBinContent(c);
+    //   }
+    //
+    //   if (Ntot!=0) avg = avg/Ntot;
+    //
+    //   return avg;
+    //
+    // }
 
 
 
